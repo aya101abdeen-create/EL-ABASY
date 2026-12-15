@@ -22,6 +22,15 @@ footer{background:#102f30;color:#e5dcc9;text-align:center;padding:24px 15px;bord
 @media(max-width:950px){.atlas{grid-template-columns:1fr}.side-card{position:static}.building-list{grid-template-columns:1fr 1fr}.map-stage{min-height:320px}.research-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){header{padding-bottom:35px}.hero{margin-top:30px}.atlas{display:flex;flex-direction:column}.map-card,.side-card{width:100%}.map-stage{min-height:250px;aspect-ratio:1.2}.map-stage.map-view{aspect-ratio:.72}.building-list{grid-template-columns:1fr}.research-grid{grid-template-columns:1fr}.modal-body{grid-template-columns:1fr}.photo-box img,.photo-placeholder{height:145px}.modal-shell{padding:24px 16px 22px}.map-caption{align-items:flex-start;flex-direction:column}}
 .credits{max-width:1320px;margin:22px auto 0;padding:0 clamp(14px,4vw,58px)}.credits-inner{background:#fffdf8;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:22px;text-align:center}.credits h3{font:700 23px 'Amiri',serif;color:var(--teal);margin:0 0 5px}.credits .kicker{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:700}.credits p{margin:4px 0;color:var(--ink);font-size:13px;line-height:1.9}.credits .names{font-weight:600}.credits .supervisor{font-weight:700;color:var(--teal)}.credits .small{font-size:12px;color:var(--muted)}@media(max-width:720px){.credits-inner{grid-template-columns:1fr;padding:17px}}
+
+/* Ambient heritage soundtrack */
+.music-dock{position:fixed;z-index:30;bottom:18px;left:18px;display:flex;align-items:center;gap:10px;max-width:min(360px,calc(100vw - 28px));padding:10px 13px;background:#102f30ee;color:#f8f0df;border:1px solid #bd9659;border-radius:16px;box-shadow:0 10px 32px #071d1d55;backdrop-filter:blur(10px);direction:inherit}
+.music-dock .music-play{width:38px;height:38px;flex:0 0 38px;border:1px solid #d9bd83;border-radius:50%;background:#bd9659;color:#102f30;font-size:16px;font-weight:800}
+.music-info{min-width:0;display:grid;gap:2px}.music-title{font-size:12px;font-weight:700;color:#f3dfb6}.music-sub{font-size:10px;color:#d7d0c2}
+.music-volume{width:76px;accent-color:#d9b875;cursor:pointer}
+.music-dock button:focus-visible,.music-volume:focus-visible{outline:2px solid #f1d79e;outline-offset:3px}
+@media(max-width:620px){.music-dock{bottom:10px;left:10px;padding:8px 10px;gap:8px}.music-volume{width:58px}.music-title{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -47,6 +56,20 @@ footer{background:#102f30;color:#e5dcc9;text-align:center;padding:24px 15px;bord
 <footer><strong data-ar="منطقة العباسي" data-en="EL-ABBASY DISTRICT">منطقة العباسي</strong><br><span data-ar="أطلس رقمي تفاعلي للتراث العمراني · المنصورة، مصر" data-en="An Interactive Urban Heritage Atlas · Mansoura, Egypt">أطلس رقمي تفاعلي للتراث العمراني · المنصورة، مصر</span><br><span data-ar="نموذج بحثي توثيقي قابل للتطوير والتحقق الميداني." data-en="A research documentation prototype for further development and field verification.">نموذج بحثي توثيقي قابل للتطوير والتحقق الميداني.</span></footer>
 
 <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()"><div class="modal-shell"><div class="modal-top"><div><div class="modal-kicker" data-ar="سجل المعلم التراثي · منطقة العباسي" data-en="HERITAGE LANDMARK RECORD · EL-ABBASY DISTRICT">سجل المعلم التراثي · EL-ABASY</div><h2 class="modal-title" id="modalTitle"></h2></div><button class="close" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body"><div class="modal-copy" id="modalCopy"></div><div class="photo-grid" id="photoGrid"></div></div><div class="modal-controls"><button class="secondary" onclick="moveBuilding(-1)" data-ar="← السابق" data-en="← Previous">← السابق</button><button onclick="moveBuilding(1)" data-ar="التالي →" data-en="Next →">التالي →</button></div></div></div>
+
+<audio id="heritageAudio" preload="none" loop>
+ <source src="assets/audio/serenity.mp3" type="audio/mpeg">
+</audio>
+<div class="music-dock" role="group" aria-label="Background music controls">
+ <button class="music-play" id="musicPlay" type="button" onclick="toggleHeritageMusic()" aria-label="Play background music" aria-pressed="false">▶</button>
+ <div class="music-info">
+  <span class="music-title" data-ar="موسيقى هادئة للمكان" data-en="Ambient heritage music">موسيقى هادئة للمكان</span>
+  <span class="music-sub" id="musicStatus" data-ar="اضغطي للتشغيل · Serenity" data-en="Press to play · Serenity">اضغطي للتشغيل · Serenity</span>
+ </div>
+ <label class="music-sub" for="musicVolume" data-ar="الصوت" data-en="Volume">الصوت</label>
+ <input class="music-volume" id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Music volume" oninput="setHeritageVolume(this.value)">
+</div>
+
 <script>
 const buildings=[
 {id:1,name:'دار ابن لقمان ومسجد الموافى',en:'Dar Ibn Lokman & Mowafy Mosque',color:'#b27b43',pos3:[25.16, 25.96 ],posMap:[29.62,89.91 ],old:'assets/old/dar-ibn-lokman.jpg',current:'assets/current/dar-ibn-lokman.jpg',type:'مجموعة تراثية / منزل تاريخي ومسجد',location:"تقع الدار في منتصف شارع بورسعيد مقابل شارع الثورة (السكة الجديدة)، وكان موقعها عند إنشائها مطلاً مباشرة على النيل قبل ابتعاد مجرى النهر بنحو 500 متر. ويقع مسجد الموافي ملاصقاً لها في شارع الموافي.",enLocation:"The house stands midway along Port Said Street, opposite Al-Thawra Street (formerly Al-Sikka Al-Gedida). When built, it directly overlooked the Nile; the river course is now approximately 500 metres away. Mowafy Mosque is adjacent to it on Al-Mowafy Street.",history:"شُيدت الدار سنة 1218–1219م وتُنسب إلى القاضي فخر الدين إبراهيم بن أحمد بن لقمان. واشتهرت بارتباطها بأسر الملك لويس التاسع عقب معركة المنصورة سنة 1250م، ثم حُولت إلى متحف افتُتح سنة 1960م. أما مسجد الموافي، فتنسبه رواية شعبية إلى الصالح أيوب (583هـ)، وتجدد سنة 998هـ/1590م، ثم وسّعه ذو الفقار بك سنة 1191هـ/1777م.",enHistory:"The house was built in 1218–1219 CE and is attributed to Judge Fakhr al-Din Ibrahim ibn Ahmad ibn Lokman. It became associated with the capture and detention of King Louis IX after the Battle of Mansoura in 1250, and was converted into a museum opened in 1960. A popular tradition attributes Mowafy Mosque to Al-Salih Ayyub (583 AH); it was renewed in 998 AH/1590 CE and enlarged by Dhul-Fiqar Bey in 1191 AH/1777 CE.",architecture:"الدار: منزل تاريخي إسلامي بمساحة تقديرية أولية بين 500 و576 م²، يضم مدخلاً ذا قوس وقاعات سكنية ومتحفية. المسجد: سقطت مئذنته الأثرية التي بلغ ارتفاعها 26.8م سنة 1997م، وهُدم المسجد الأثري سنة 1995م وأعيد بناؤه بالكامل بطراز حديث ليستوعب نحو 600 مصلٍ.",enArchitecture:"House: a historic Islamic residence with an initial estimated area of 500–576 m², featuring an arched entrance and residential/museum halls. Mosque: its historic minaret, reported to have been 26.8 m high, collapsed in 1997. The historic mosque was demolished in 1995 and completely rebuilt in a modern style to accommodate approximately 600 worshippers.",legal:"الدار: أثر مسجل بوزارة الآثار وفق قانون حماية الآثار رقم 117 لسنة 1983. مسجد الموافي: غير مسجل كأثر، وفق المعلومات المقدمة، بعد إعادة بنائه الحديث.",enLegal:"House: registered as an antiquity by the Ministry of Antiquities under Antiquities Protection Law No. 117 of 1983. Mowafy Mosque: not registered as an antiquity, according to the supplied information, following its modern reconstruction.",desc:'ترتبط دار ابن لقمان بالذاكرة التاريخية لمدينة المنصورة وبأحداث الحملة الصليبية السابعة؛ إذ تذكر الروايات التاريخية أسر الملك لويس التاسع واحتجازه بالدار عقب معركة المنصورة سنة 1250م. وتمثل الدار شاهداً على طبقات تاريخية متعاقبة داخل قلب المدينة. ويُدرج مسجد الموافي ضمن نطاق الدراسة بوصفه عنصراً دينياً وعمرانياً ملاصقاً في قراءة النسيج التراثي. ويستلزم التوثيق التفصيلي الفصل بين تاريخ الدار وتاريخ المسجد وقراءة عناصر كل منهما على حدة.',enDesc:'Dar Ibn Lokman is closely associated with Mansoura’s historical memory and the Seventh Crusade; historical accounts link the house to the capture and detention of King Louis IX after the Battle of Mansoura in 1250. The house represents successive historical layers in the city core. Mowafy Mosque is included in this study as a religious and urban component of the surrounding heritage fabric. Detailed documentation should distinguish the chronology and architectural elements of the house from those of the mosque.',status:'تحتاج تفاصيل المسجد إلى توثيق ميداني مستقل',period:'ارتباط تاريخي موثق بالقرن الثالث عشر للدار',oldLabel:'صورة أرشيفية متاحة ضمن ملف المشروع'},
@@ -87,6 +110,31 @@ function toggleUISounds(){
  const label=uiSoundsEnabled?(isEn()?'Sound on':'الصوت مفعل'):(isEn()?'Sound off':'الصوت مكتوم');
  b.innerHTML=(uiSoundsEnabled?'♫ ':'♪ ')+'<span>'+label+'</span>';
 }
+
+function setHeritageVolume(value){
+ const audio=document.getElementById('heritageAudio');
+ if(audio)audio.volume=Math.max(0,Math.min(1,Number(value)));
+}
+async function toggleHeritageMusic(){
+ const audio=document.getElementById('heritageAudio'),button=document.getElementById('musicPlay'),status=document.getElementById('musicStatus');
+ if(!audio)return;
+ if(audio.paused){
+  try{
+   setHeritageVolume(document.getElementById('musicVolume').value);
+   await audio.play();
+   button.textContent='Ⅱ';button.setAttribute('aria-pressed','true');
+   button.setAttribute('aria-label',isEn()?'Pause background music':'إيقاف الموسيقى مؤقتاً');
+   status.textContent=isEn()?'Now playing · Serenity':'يتم التشغيل الآن · Serenity';
+  }catch(error){
+   status.textContent=isEn()?'Playback unavailable. Check the audio file.':'تعذر التشغيل. تحققي من ملف الموسيقى.';
+  }
+ }else{
+  audio.pause();button.textContent='▶';button.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-label',isEn()?'Play background music':'تشغيل الموسيقى');
+  status.textContent=isEn()?'Paused · Serenity':'متوقفة مؤقتاً · Serenity';
+ }
+}
+
 function isEn(){return lang==='en'}
 function toggleLanguage(){lang=isEn()?'ar':'en';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.getElementById('langToggle').textContent=lang==='ar'?'EN':'عربي';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[lang]);renderList();renderLegend();renderHotspots();if(document.getElementById('detailModal').classList.contains('open'))openBuilding(selected,false)}
 function setView(view){currentView=view;document.getElementById('view3d').classList.toggle('active',view==='3d');document.getElementById('viewmap').classList.toggle('active',view==='map');const stage=document.getElementById('mapStage'),img=document.getElementById('mapImage');stage.classList.toggle('map-view',view==='map');img.src=view==='3d'?'assets/urban-3d.png':'assets/district-map.png';img.alt=view==='3d'?'Axonometric 3D urban fabric of Mansoura':'District location map of Mansoura';renderHotspots()}
