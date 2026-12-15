@@ -57,7 +57,7 @@ footer{background:#102f30;color:#e5dcc9;text-align:center;padding:24px 15px;bord
 
 <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()"><div class="modal-shell"><div class="modal-top"><div><div class="modal-kicker" data-ar="سجل المعلم التراثي · منطقة العباسي" data-en="HERITAGE LANDMARK RECORD · EL-ABBASY DISTRICT">سجل المعلم التراثي · EL-ABASY</div><h2 class="modal-title" id="modalTitle"></h2></div><button class="close" onclick="closeModal()" aria-label="إغلاق">×</button></div><div class="modal-body"><div class="modal-copy" id="modalCopy"></div><div class="photo-grid" id="photoGrid"></div></div><div class="modal-controls"><button class="secondary" onclick="moveBuilding(-1)" data-ar="← السابق" data-en="← Previous">← السابق</button><button onclick="moveBuilding(1)" data-ar="التالي →" data-en="Next →">التالي →</button></div></div></div>
 
-<audio id="heritageAudio" preload="none" loop>
+<audio id="heritageAudio" preload="auto" autoplay loop>
  <source src="assets/audio/serenity.mp3" type="audio/mpeg">
 </audio>
 <div class="music-dock" role="group" aria-label="Background music controls">
@@ -115,6 +115,27 @@ function setHeritageVolume(value){
  const audio=document.getElementById('heritageAudio');
  if(audio)audio.volume=Math.max(0,Math.min(1,Number(value)));
 }
+
+async function attemptHeritageAutoplay(){
+ const audio=document.getElementById('heritageAudio');
+ const button=document.getElementById('musicPlay');
+ const status=document.getElementById('musicStatus');
+ if(!audio)return;
+ audio.volume=Number(document.getElementById('musicVolume')?.value||0.35);
+ try{
+  await audio.play();
+  button.textContent='Ⅱ';button.setAttribute('aria-pressed','true');
+  button.setAttribute('aria-label',isEn()?'Pause background music':'إيقاف الموسيقى مؤقتاً');
+  status.textContent=isEn()?'Now playing · Serenity':'يتم التشغيل الآن · Serenity';
+ }catch(error){
+  // Browsers commonly block audible autoplay until the visitor interacts.
+  button.textContent='▶';button.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-label',isEn()?'Play background music':'تشغيل الموسيقى');
+  status.textContent=isEn()?'Tap play if your browser blocks autoplay':'لو المتصفح منع التشغيل التلقائي اضغطي زر التشغيل';
+ }
+}
+document.addEventListener('DOMContentLoaded',attemptHeritageAutoplay);
+
 async function toggleHeritageMusic(){
  const audio=document.getElementById('heritageAudio'),button=document.getElementById('musicPlay'),status=document.getElementById('musicStatus');
  if(!audio)return;
